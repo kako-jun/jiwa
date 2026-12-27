@@ -204,7 +204,8 @@ like right now?".
   v0.6.0).
 - **CLI binary** — `jiwa` reads stdin and reveals it on stdout
   (`echo "Hello" | jiwa --fade 200ms`). Dependency-free, pipe-safe. See
-  the [CLI](#cli) section above.
+  the [CLI](#cli) section above. (Shipped in v0.2.0;
+  [#2](https://github.com/kako-jun/jiwa/issues/2).)
 
 ## Inspiration
 

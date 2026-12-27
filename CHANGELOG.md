@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- Hardening originally scheduled for v0.1.1 (issue #3), landing after
+  v0.3.0: documented the previously undocumented public fields
+  (`RevealOpts.fade_from` / `fade_to`, `PulseOpts.color_dim` /
+  `color_bright`), made `RevealHandle::is_done` and
+  `RevealHandle::visible_count` saturate instead of panicking or
+  wrapping on overflow (huge texts, tiny `char_interval`, 32-bit
+  targets), and added `#![forbid(unsafe_code)]` to the library.
+
 ## [0.3.0] — 2026-05-29
 
 ### Added
