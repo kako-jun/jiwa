@@ -132,7 +132,7 @@ impl RevealHandle {
         // First grapheme is visible at t=0 → +1 against the floor div.
         // The quotient is a u128; saturate instead of truncating on
         // narrow targets (e.g. 32-bit usize with a tiny char_interval).
-        let steps = usize::try_from(elapsed_nanos / interval_nanos).unwrap_or(usize::MAX);
+        let steps = saturating_usize_from_u128(elapsed_nanos / interval_nanos);
         let by_time = steps.saturating_add(1);
         by_time.min(self.graphemes.len())
     }
@@ -180,6 +180,12 @@ impl RevealHandle {
 /// arithmetic: `n` is narrowed to `u32` without truncation, and a product
 /// that would overflow `Duration` saturates at `Duration::MAX` (the
 /// animation simply never finishes, rather than panicking).
+/// Narrow a `u128` count to `usize`, saturating at `usize::MAX` instead
+/// of truncating on narrow targets.
+fn saturating_usize_from_u128(n: u128) -> usize {
+    usize::try_from(n).unwrap_or(usize::MAX)
+}
+
 fn saturating_mul_duration(interval: Duration, n: usize) -> Duration {
     if interval.is_zero() || n == 0 {
         return Duration::ZERO;
@@ -370,6 +376,20 @@ mod tests {
         let h = RevealHandle::start_at("abc", o, now);
         assert!(!h.is_done(now));
         assert!(!h.is_done(now + Duration::from_millis(500)));
+    }
+
+    #[test]
+    fn saturating_usize_from_u128_saturates_instead_of_truncating() {
+        assert_eq!(saturating_usize_from_u128(0), 0);
+        assert_eq!(saturating_usize_from_u128(42), 42);
+        assert_eq!(saturating_usize_from_u128(usize::MAX as u128), usize::MAX);
+        // Above usize::MAX (reachable on any target width via u128):
+        // saturates instead of wrapping to a small value.
+        assert_eq!(
+            saturating_usize_from_u128((usize::MAX as u128) + 1),
+            usize::MAX
+        );
+        assert_eq!(saturating_usize_from_u128(u128::MAX), usize::MAX);
     }
 
     #[test]
