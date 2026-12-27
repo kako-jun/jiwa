@@ -176,16 +176,16 @@ impl RevealHandle {
     }
 }
 
-/// `interval * n` with saturation instead of the panicking / truncating
-/// arithmetic: `n` is narrowed to `u32` without truncation, and a product
-/// that would overflow `Duration` saturates at `Duration::MAX` (the
-/// animation simply never finishes, rather than panicking).
 /// Narrow a `u128` count to `usize`, saturating at `usize::MAX` instead
 /// of truncating on narrow targets.
 fn saturating_usize_from_u128(n: u128) -> usize {
     usize::try_from(n).unwrap_or(usize::MAX)
 }
 
+/// `interval * n` with saturation instead of the panicking / truncating
+/// arithmetic: `n` is narrowed to `u32` without truncation, and a product
+/// that would overflow `Duration` saturates at `Duration::MAX` (the
+/// animation simply never finishes, rather than panicking).
 fn saturating_mul_duration(interval: Duration, n: usize) -> Duration {
     if interval.is_zero() || n == 0 {
         return Duration::ZERO;
