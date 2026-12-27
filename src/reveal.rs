@@ -56,7 +56,11 @@ pub struct RevealOpts {
     /// Zero means "instantly at `fade_to`" — useful for a pure
     /// typewriter without the fade.
     pub fade_duration: Duration,
+    /// Color each grapheme starts at when it first appears
+    /// (its color at fade progress 0.0).
     pub fade_from: Rgb,
+    /// Color each grapheme ends at once its fade completes
+    /// (its color at fade progress 1.0).
     pub fade_to: Rgb,
 }
 
@@ -126,7 +130,10 @@ impl RevealHandle {
         let interval_nanos = self.opts.char_interval.as_nanos();
         let elapsed_nanos = now.saturating_duration_since(self.started_at).as_nanos();
         // First grapheme is visible at t=0 → +1 against the floor div.
-        let by_time = (elapsed_nanos / interval_nanos) as usize + 1;
+        // The quotient is a u128; saturate instead of truncating on
+        // narrow targets (e.g. 32-bit usize with a tiny char_interval).
+        let steps = usize::try_from(elapsed_nanos / interval_nanos).unwrap_or(usize::MAX);
+        let by_time = steps.saturating_add(1);
         by_time.min(self.graphemes.len())
     }
 
@@ -137,9 +144,13 @@ impl RevealHandle {
         if self.graphemes.is_empty() {
             return true;
         }
-        let total_appearance =
-            self.opts.char_interval * (self.graphemes.len().saturating_sub(1) as u32);
-        let total_runtime = total_appearance + self.opts.fade_duration;
+        let total_appearance = saturating_mul_duration(
+            self.opts.char_interval,
+            self.graphemes.len().saturating_sub(1),
+        );
+        let total_runtime = total_appearance
+            .checked_add(self.opts.fade_duration)
+            .unwrap_or(Duration::MAX);
         now.saturating_duration_since(self.started_at) >= total_runtime
     }
 
@@ -151,7 +162,7 @@ impl RevealHandle {
         let elapsed = now.saturating_duration_since(self.started_at);
         let mut out = Vec::with_capacity(visible);
         for i in 0..visible {
-            let appearance = self.opts.char_interval * (i as u32);
+            let appearance = saturating_mul_duration(self.opts.char_interval, i);
             let age = elapsed.saturating_sub(appearance);
             let progress = fade_progress(age, self.opts.fade_duration);
             let color = lerp_rgb(self.opts.fade_from, self.opts.fade_to, progress);
@@ -163,6 +174,20 @@ impl RevealHandle {
         }
         out
     }
+}
+
+/// `interval * n` with saturation instead of the panicking / truncating
+/// arithmetic: `n` is narrowed to `u32` without truncation, and a product
+/// that would overflow `Duration` saturates at `Duration::MAX` (the
+/// animation simply never finishes, rather than panicking).
+fn saturating_mul_duration(interval: Duration, n: usize) -> Duration {
+    if interval.is_zero() || n == 0 {
+        return Duration::ZERO;
+    }
+    let Ok(n_u32) = u32::try_from(n) else {
+        return Duration::MAX;
+    };
+    interval.checked_mul(n_u32).unwrap_or(Duration::MAX)
 }
 
 /// Linear progress in `[0.0, 1.0]` for a grapheme that has been visible
@@ -312,6 +337,50 @@ mod tests {
         for g in &snap {
             assert!((g.progress - 0.5).abs() < 1e-3);
         }
+    }
+
+    #[test]
+    fn saturating_mul_duration_saturates_instead_of_overflowing() {
+        assert_eq!(
+            saturating_mul_duration(Duration::from_millis(50), 3),
+            Duration::from_millis(150)
+        );
+        assert_eq!(
+            saturating_mul_duration(Duration::ZERO, usize::MAX),
+            Duration::ZERO
+        );
+        assert_eq!(
+            saturating_mul_duration(Duration::from_millis(50), 0),
+            Duration::ZERO
+        );
+        // Product far beyond Duration's range saturates instead of panicking.
+        assert_eq!(saturating_mul_duration(Duration::MAX, 2), Duration::MAX);
+        // A count that does not fit in u32 saturates instead of truncating.
+        assert_eq!(
+            saturating_mul_duration(Duration::from_millis(1), (u32::MAX as usize) + 1),
+            Duration::MAX
+        );
+    }
+
+    #[test]
+    fn is_done_with_huge_interval_does_not_panic() {
+        let mut o = opts();
+        o.char_interval = Duration::MAX;
+        let now = epoch();
+        let h = RevealHandle::start_at("abc", o, now);
+        assert!(!h.is_done(now));
+        assert!(!h.is_done(now + Duration::from_millis(500)));
+    }
+
+    #[test]
+    fn visible_count_with_tiny_interval_saturates_at_len() {
+        let mut o = opts();
+        o.char_interval = Duration::from_nanos(1);
+        let now = epoch();
+        let h = RevealHandle::start_at("abc", o, now);
+        // Elapsed/interval is huge; the count must clamp to the text
+        // length instead of wrapping.
+        assert_eq!(h.visible_count(now + Duration::from_secs(3600)), 3);
     }
 
     #[test]

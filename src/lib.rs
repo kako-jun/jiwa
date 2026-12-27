@@ -51,6 +51,23 @@
 //! let g = reveal.snapshot(now);
 //! let color = Color::Rgb(g[0].color.0, g[0].color.1, g[0].color.2);
 //! ```
+//!
+//! # Example: pulse
+//!
+//! ```
+//! use std::time::{Duration, Instant};
+//! use jiwa::{PulseHandle, PulseOpts};
+//!
+//! let start = Instant::now();
+//! let pulse = PulseHandle::start_at("♪", PulseOpts::default(), start);
+//!
+//! // Half a period in, the symbol is at its brightest.
+//! let frame = pulse.snapshot(start + Duration::from_millis(750));
+//! assert_eq!(frame.text, "♪");
+//! assert!((frame.progress - 1.0).abs() < 1e-3);
+//! ```
+
+#![forbid(unsafe_code)]
 
 pub mod color;
 pub mod pulse;

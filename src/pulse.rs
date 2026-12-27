@@ -39,7 +39,9 @@ pub struct PulseOpts {
     /// "static at the bright end" so callers can disable the pulse
     /// without special-casing.
     pub period: Duration,
+    /// Color at the dim end of the cycle (pulse progress 0.0).
     pub color_dim: Rgb,
+    /// Color at the bright end of the cycle (pulse progress 1.0).
     pub color_bright: Rgb,
 }
 
