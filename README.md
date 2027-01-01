@@ -4,6 +4,11 @@
 [![docs.rs](https://img.shields.io/docsrs/jiwa)](https://docs.rs/jiwa)
 [![CI](https://github.com/kako-jun/jiwa/actions/workflows/ci.yml/badge.svg)](https://github.com/kako-jun/jiwa/actions/workflows/ci.yml)
 
+<p>
+  <a href="https://nostalgic.llll-ll.com"><img src="https://api.nostalgic.llll-ll.com/visit?action=increment&id=github-81f6bb16&format=image&theme=github" alt="Visitors" align="middle"></a>
+  <a href="https://nostalgic.llll-ll.com/yokoso"><img src="https://api.nostalgic.llll-ll.com/yokoso?action=get&id=github-81f6bb16&format=image" alt="Welcome" align="middle"></a>
+</p>
+
 Terminal text **reveal** animations for Rust. Two small primitives:
 
 - **Typewriter + per-grapheme fade-in** — characters appear one at a
