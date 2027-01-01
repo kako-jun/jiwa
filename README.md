@@ -3,10 +3,15 @@
 [![crates.io](https://img.shields.io/crates/v/jiwa.svg)](https://crates.io/crates/jiwa)
 [![docs.rs](https://img.shields.io/docsrs/jiwa)](https://docs.rs/jiwa)
 [![CI](https://github.com/kako-jun/jiwa/actions/workflows/ci.yml/badge.svg)](https://github.com/kako-jun/jiwa/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 <p>
   <a href="https://nostalgic.llll-ll.com"><img src="https://api.nostalgic.llll-ll.com/visit?action=increment&id=github-81f6bb16&format=image&theme=github" alt="Visitors" align="middle"></a>
   <a href="https://nostalgic.llll-ll.com/yokoso"><img src="https://api.nostalgic.llll-ll.com/yokoso?action=get&id=github-81f6bb16&format=image" alt="Welcome" align="middle"></a>
+</p>
+
+<p>
+  <a href="https://idle-agent-hub.llll-ll.com/"><img src="https://idle-agent-hub.llll-ll.com/badge/navy.webp" width="160" alt="Spare tokens? (idle-agent-hub)"></a>
 </p>
 
 Terminal text **reveal** animations for Rust. Two small primitives:
@@ -219,6 +224,24 @@ The CLI direction takes cues from
 (Python). `jiwa` is intentionally narrower — reveal-shaped effects
 only, Unix-pipe friendly, Rust single binary.
 
+## Documentation
+
+- [API reference (docs.rs)](https://docs.rs/jiwa)
+- [Competitive analysis](docs/competitive-analysis.md)
+
+## Contributing
+
+Issues and pull requests are welcome. Contributions are under the MIT License.
+
+## Author
+
+kako-jun
+
+- <https://llll-ll.com>
+- <https://github.com/kako-jun>
+
 ## License
 
-MIT
+MIT License. See [LICENSE](LICENSE).
+
+Third-party materials (code, fonts, images, data) remain under their own licenses.
