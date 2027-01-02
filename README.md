@@ -1,9 +1,6 @@
 # jiwa
 
-[![crates.io](https://img.shields.io/crates/v/jiwa.svg)](https://crates.io/crates/jiwa)
-[![docs.rs](https://img.shields.io/docsrs/jiwa)](https://docs.rs/jiwa)
-[![CI](https://github.com/kako-jun/jiwa/actions/workflows/ci.yml/badge.svg)](https://github.com/kako-jun/jiwa/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/kako-jun/jiwa/actions/workflows/ci.yml/badge.svg)](https://github.com/kako-jun/jiwa/actions/workflows/ci.yml) [![crates.io](https://img.shields.io/crates/v/jiwa.svg)](https://crates.io/crates/jiwa) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![docs.rs](https://img.shields.io/docsrs/jiwa)](https://docs.rs/jiwa)
 
 <p>
   <a href="https://nostalgic.llll-ll.com"><img src="https://api.nostalgic.llll-ll.com/visit?action=increment&id=github-81f6bb16&format=image&theme=github" alt="Visitors" align="middle"></a>
